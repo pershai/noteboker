@@ -1,0 +1,42 @@
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC", "RUF"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+asyncio_mode = "auto"
+pythonpath = ["src"]
+markers = [
+    "integration: tests that require Docker (Qdrant testcontainer)",
+]
+addopts = [
+    "--cov=noteboker",
+    "--cov-report=term-missing",
+    "--cov-fail-under=80",
+]
+
+[tool.coverage.run]
+source = ["src/noteboker"]
+omit = [
+    "*/tests/*",
+    "*/__init__.py",
+    "*/__main__.py",
+    "*/config.py",         # declarative pydantic-settings, no behavior
+    "*/logging_setup.py",  # one-time structlog setup, no logic
+    "*/mcp_server.py",     # thin MCP tool wrappers over Archive
+]

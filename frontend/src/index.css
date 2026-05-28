@@ -1,0 +1,227 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #1a1a1a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: #222;
+  border-right: 1px solid #333;
+  padding: 1rem 0.75rem;
+}
+
+.main {
+  padding: 1rem 1.5rem;
+  overflow-x: auto;
+}
+
+.section-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.section-list li {
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.section-list li:hover {
+  background: #2c2c2c;
+}
+
+.section-list li.active {
+  background: #38507a;
+  color: #fff;
+}
+
+.section-list .count {
+  font-size: 0.8em;
+  opacity: 0.6;
+}
+
+.memory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.memory-item {
+  background: #252525;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  cursor: pointer;
+  transition: border-color 0.1s;
+}
+
+.memory-item:hover {
+  border-color: #5a7ab5;
+}
+
+.memory-item h3 {
+  margin: 0 0 0.3rem 0;
+  font-size: 1rem;
+}
+
+.memory-item .snippet {
+  font-size: 0.85rem;
+  opacity: 0.75;
+  margin: 0.3rem 0;
+}
+
+.memory-item .meta {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.75rem;
+  opacity: 0.65;
+  flex-wrap: wrap;
+}
+
+.search-bar {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.search-bar input,
+.search-bar select {
+  background: #2a2a2a;
+  border: 1px solid #444;
+  color: inherit;
+  padding: 0.5rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.search-bar input[type="text"] {
+  flex: 1;
+  min-width: 200px;
+}
+
+.search-bar button {
+  background: #38507a;
+  border: 0;
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.search-bar button:hover {
+  background: #4a64a0;
+}
+
+.tag-chip {
+  display: inline-block;
+  background: #333;
+  border: 1px solid #444;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  margin-right: 0.3rem;
+}
+
+.memory-page {
+  max-width: 900px;
+}
+
+.memory-page header {
+  margin-bottom: 1.5rem;
+}
+
+.memory-page h1 {
+  margin: 0 0 0.5rem 0;
+}
+
+.memory-page .meta {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+.panel {
+  background: #252525;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1rem;
+}
+
+.panel h2 {
+  margin: 0 0 0.6rem 0;
+  font-size: 1.05rem;
+  opacity: 0.85;
+}
+
+.panel pre,
+.panel code {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+.attachment-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.attachment-list li {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid #2e2e2e;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.attachment-list a {
+  color: #80a8ff;
+  text-decoration: none;
+}
+
+.attachment-list a:hover {
+  text-decoration: underline;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: #80a8ff;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.empty-state {
+  opacity: 0.5;
+  padding: 2rem 0;
+  text-align: center;
+}
