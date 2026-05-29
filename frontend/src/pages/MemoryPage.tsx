@@ -218,7 +218,15 @@ export function MemoryPage() {
               </>
             )}
             <span style={{ marginLeft: "0.5rem", opacity: 0.6 }}>
-              {new Date(data.created_at).toLocaleString()}
+              Created {new Date(data.created_at).toLocaleString()}
+              {data.updated_at && (
+                <>
+                  {" · "}
+                  <span style={{ color: "#80a8ff" }}>
+                    Last edited {new Date(data.updated_at).toLocaleString()}
+                  </span>
+                </>
+              )}
             </span>
           </div>
         </header>

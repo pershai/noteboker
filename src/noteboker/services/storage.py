@@ -61,6 +61,9 @@ class VectorStore:
                 "raw_path": memory.raw_path,
                 "attachments": [a.model_dump() for a in memory.attachments],
                 "created_at": memory.created_at.isoformat(),
+                "updated_at": (
+                    memory.updated_at.isoformat() if memory.updated_at else None
+                ),
             },
         )
         await self._client.upsert(collection_name=self._collection, points=[point])
@@ -119,6 +122,7 @@ class VectorStore:
         if not points:
             return None
         p = points[0].payload
+        updated_at_str = p.get("updated_at")
         return Memory(
             id=memory_id,
             section=p["section"],
@@ -130,6 +134,9 @@ class VectorStore:
                 Attachment(**a) for a in (p.get("attachments") or [])
             ],
             created_at=datetime.fromisoformat(p["created_at"]),
+            updated_at=(
+                datetime.fromisoformat(updated_at_str) if updated_at_str else None
+            ),
         )
 
     async def list_sections(self) -> list[SectionInfo]:

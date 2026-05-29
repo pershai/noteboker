@@ -33,6 +33,9 @@ class RawStore:
             title=memory.title,
             tags=memory.tags,
             created_at=memory.created_at.isoformat(),
+            updated_at=(
+                memory.updated_at.isoformat() if memory.updated_at else None
+            ),
             attachments=[a.model_dump() for a in memory.attachments],
         )
         path.write_text(frontmatter.dumps(post), encoding="utf-8")
@@ -52,6 +55,9 @@ class RawStore:
         existing["title"] = memory.title
         existing["tags"] = memory.tags
         existing["created_at"] = memory.created_at.isoformat()
+        existing["updated_at"] = (
+            memory.updated_at.isoformat() if memory.updated_at else None
+        )
         existing["attachments"] = [a.model_dump() for a in memory.attachments]
         path.write_text(frontmatter.dumps(existing), encoding="utf-8")
 
@@ -72,6 +78,9 @@ class RawStore:
         existing.content = new_body
         existing["title"] = memory.title
         existing["tags"] = memory.tags
+        existing["updated_at"] = (
+            memory.updated_at.isoformat() if memory.updated_at else None
+        )
         existing["attachments"] = [a.model_dump() for a in memory.attachments]
         path.write_text(frontmatter.dumps(existing), encoding="utf-8")
 

@@ -34,6 +34,7 @@ export interface MemoryFull {
   summary: string;
   tags: string[];
   created_at: string;
+  updated_at: string | null;
   raw_path: string;
   raw_content: string;
   attachments: Attachment[];

@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -33,6 +34,10 @@ class Archive:
 
     async def initialise(self) -> None:
         await self._store.ensure_collection()
+
+    def _touch(self, memory: Memory) -> dict[str, str]:
+        memory.updated_at = datetime.now(timezone.utc)
+        return {"updated_at": memory.updated_at.isoformat()}
 
     async def save(
         self,
@@ -102,6 +107,9 @@ class Archive:
             "summary": memory.summary,
             "tags": memory.tags,
             "created_at": memory.created_at.isoformat(),
+            "updated_at": (
+                memory.updated_at.isoformat() if memory.updated_at else None
+            ),
             "raw_path": memory.raw_path,
             "raw_content": raw_text,
             "attachments": [a.model_dump() for a in memory.attachments],
@@ -129,6 +137,7 @@ class Archive:
         if not partial:
             return memory
 
+        partial.update(self._touch(memory))
         await self._store.update_payload(memory_id, partial)
         self._raw.update_frontmatter(memory)
         logger.info("memory_updated", id=str(memory_id), fields=list(partial))
@@ -144,6 +153,7 @@ class Archive:
             return None
 
         memory.summary = summary
+        self._touch(memory)
         embeddings = self._embedder.encode_one(summary)
         await self._store.upsert(memory, embeddings)
         self._raw.rewrite_summary(memory)
@@ -167,10 +177,9 @@ class Archive:
             return None  # not found
 
         self._raw.remove_attachment_file(memory, clean)
-        await self._store.update_payload(
-            memory_id,
-            {"attachments": [a.model_dump() for a in memory.attachments]},
-        )
+        partial = {"attachments": [a.model_dump() for a in memory.attachments]}
+        partial.update(self._touch(memory))
+        await self._store.update_payload(memory_id, partial)
         self._raw.update_frontmatter(memory)
         logger.info(
             "memory_attachment_removed",
@@ -201,10 +210,9 @@ class Archive:
 
         new_attachments = self._raw.write_attachments(memory, attachments)
         memory.attachments = memory.attachments + new_attachments
-        await self._store.update_payload(
-            memory_id,
-            {"attachments": [a.model_dump() for a in memory.attachments]},
-        )
+        partial = {"attachments": [a.model_dump() for a in memory.attachments]}
+        partial.update(self._touch(memory))
+        await self._store.update_payload(memory_id, partial)
         self._raw.update_frontmatter(memory)
         logger.info(
             "memory_attachments_added",

@@ -28,6 +28,7 @@ class Memory(BaseModel):
     raw_path: str
     attachments: list[Attachment] = []
     created_at: datetime = Field(default_factory=_utcnow)
+    updated_at: datetime | None = None
 
 
 class SaveResult(BaseModel):

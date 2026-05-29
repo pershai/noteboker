@@ -66,6 +66,7 @@ async def main() -> int:
     for path in files:
         post = frontmatter.load(path)
         summary = _extract_summary(post.content)
+        updated_at_str = post.get("updated_at")
         memory = Memory(
             id=UUID(str(post["id"])),
             section=str(post["section"]),
@@ -75,6 +76,11 @@ async def main() -> int:
             raw_path=str(path.resolve()),
             attachments=[Attachment(**a) for a in (post.get("attachments") or [])],
             created_at=datetime.fromisoformat(str(post["created_at"])),
+            updated_at=(
+                datetime.fromisoformat(str(updated_at_str))
+                if updated_at_str
+                else None
+            ),
         )
         embeddings = embedder.encode_one(summary)
         await store.upsert(memory, embeddings)

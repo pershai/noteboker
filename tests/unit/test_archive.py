@@ -64,6 +64,8 @@ async def test_save_writes_raw_embeds_and_upserts(
     memory_arg, embeddings_arg = store.upsert.await_args.args
     assert memory_arg.title == "Sony 50mm"
     assert memory_arg.tags == ["camera"]
+    # save() should NOT set updated_at — only edits do
+    assert memory_arg.updated_at is None
     assert embeddings_arg == fake_embeddings
 
 
@@ -202,9 +204,11 @@ async def test_update_changes_title_and_tags(
     assert updated is not None
     assert updated.title == "new"
     assert updated.tags == ["b", "c"]
-    store.update_payload.assert_awaited_once_with(
-        memory.id, {"title": "new", "tags": ["b", "c"]}
-    )
+    assert updated.updated_at is not None
+    payload = store.update_payload.await_args.args[1]
+    assert payload["title"] == "new"
+    assert payload["tags"] == ["b", "c"]
+    assert "updated_at" in payload
     raw.update_frontmatter.assert_called_once()
 
 
@@ -274,9 +278,11 @@ async def test_add_attachments_appends(
 
     assert result is not None
     assert result.attachments == [existing, new_one]
+    assert result.updated_at is not None
     store.update_payload.assert_awaited_once()
     payload_arg = store.update_payload.await_args.args[1]
     assert len(payload_arg["attachments"]) == 2
+    assert "updated_at" in payload_arg
 
 
 async def test_replace_summary_reembeds_and_upserts(
@@ -293,10 +299,12 @@ async def test_replace_summary_reembeds_and_upserts(
 
     assert updated is not None
     assert updated.summary == "new summary"
+    assert updated.updated_at is not None
     embedder.encode_one.assert_called_once_with("new summary")
     store.upsert.assert_awaited_once()
     upserted_memory, upserted_embeddings = store.upsert.await_args.args
     assert upserted_memory.summary == "new summary"
+    assert upserted_memory.updated_at is not None
     assert upserted_embeddings == fake_embeddings
     raw.rewrite_summary.assert_called_once_with(memory)
 
@@ -330,10 +338,12 @@ async def test_remove_attachment_removes_file_and_updates_payload(
 
     assert result is not None
     assert [a.filename for a in result.attachments] == ["keep.pdf"]
+    assert result.updated_at is not None
     raw.remove_attachment_file.assert_called_once_with(memory, "drop.pdf")
     store.update_payload.assert_awaited_once()
     payload_arg = store.update_payload.await_args.args[1]
     assert payload_arg["attachments"][0]["filename"] == "keep.pdf"
+    assert "updated_at" in payload_arg
 
 
 async def test_remove_attachment_strips_path_traversal(
